@@ -1,0 +1,133 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <title>Práctica 01 - Esfera Navideña</title>
+</head>
+<body>
+    
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./public/js/three.module.js",
+            "three/OrbitControls": "./public/js/OrbitControls.js" 
+        }
+    }
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import {OrbitControls} from 'three/OrbitControls';
+    console.log(OrbitControls);
+    import {RoundedBoxGeometry} from "./public/js/RoundedBoxGeometry.js";
+    // 1. Renderer (sin sombras)
+    var renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('myCanvas'), 
+        antialias: true,
+    });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x109491);
+
+    // 2. Escena y Cámara
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+    camera.position.set(0, 5, 20);
+    scene.add(camera);
+
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // 3. Luz PointLight y su Helper (tal como pide el pizarrón)
+    var pl1 = new THREE.PointLight(0xF5F4E9, 5, 15); 
+    pl1.position.set(0, 10, 0);
+    scene.add(pl1);
+
+    var helperpL1 = new THREE.PointLightHelper(pl1, 1); 
+    scene.add(helperpL1);
+
+    // Luz ambiental suave opcional para que no quede completamente negro el otro lado
+    var ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+    scene.add(ambientLight);
+
+    // 4. Plano
+    var planeGeometry = new THREE.PlaneGeometry(35, 20);
+    var planeMaterial = new THREE.MeshStandardMaterial({ color: 0x888888 });
+    var plane = new THREE.Mesh(planeGeometry, planeMaterial);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set(0, -1, 0);
+    scene.add(plane);
+
+    // 5. Esfera navideña
+    // Cuerpo principal de la esfera
+    var esferaGeom = new THREE.SphereGeometry(2, 32, 32);
+    var esferaMat = new THREE.MeshStandardMaterial({ color: 0xF7100C });
+    var esfera = new THREE.Mesh(esferaGeom, esferaMat);
+    esfera.position.set(0, 1.2, 0);
+    scene.add(esfera);
+
+    // Franja decorativa alrededor de la esfera
+    var franjaGeom = new THREE.TorusGeometry(2.01, 0.16, 12, 36);
+    var franjaMat = new THREE.MeshStandardMaterial({ color: 0xF7670C });
+    var franja = new THREE.Mesh(franjaGeom, franjaMat);
+    franja.position.set(0, 1.2, 0);
+    franja.rotation.x = Math.PI / 2;
+    scene.add(franja);
+
+    // Casquillo / tapa metálica superior
+    var casquilloGeom = new THREE.CylinderGeometry(0.45, 0.55, 0.5, 24);
+    var casquilloMat = new THREE.MeshLambertMaterial({ color: 0x6F4E37, flatShading: true });
+    var casquillo = new THREE.Mesh(casquilloGeom, casquilloMat);
+    casquillo.position.set(0, 3.35, 0);
+    scene.add(casquillo);
+
+    // Argolla para colgar
+    var argollaGeom = new THREE.TorusGeometry(0.35, 0.08, 10, 24);
+    var argollaMat = new THREE.MeshStandardMaterial({ color: 0xF7670C });
+    var argolla = new THREE.Mesh(argollaGeom, argollaMat);
+    argolla.position.set(0, 3.85, 0);
+    scene.add(argolla);
+
+    // Detalles brillantes (esferas pequeñas) alrededor de la franja
+    var detalleMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    var detalle1 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), detalleMat);
+    detalle1.position.set(0, 1.2, 2.12);
+    scene.add(detalle1);
+
+    var detalle2 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), detalleMat);
+    detalle2.position.set(2.12, 1.2, 0);
+    scene.add(detalle2);
+
+    var detalle3 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), detalleMat);
+    detalle3.position.set(-2.12, 1.2, 0);
+    scene.add(detalle3);
+
+    var detalle4 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), detalleMat);
+    detalle4.position.set(0, 1.2, -2.12);
+    scene.add(detalle4);
+
+    // 6. Bucle de animación y resize
+    window.addEventListener('resize', onWindowResize);
+
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function render() {
+        requestAnimationFrame(render);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+    render();
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <title>Práctica 01 - Casita Navideña</title>
+</head>
+<body>
+    
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./public/js/three.module.js",
+            "three/OrbitControls": "./public/js/OrbitControls.js" 
+        }
+    }
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import {OrbitControls} from 'three/OrbitControls';
+    console.log(OrbitControls);
+    import {RoundedBoxGeometry} from "./public/js/RoundedBoxGeometry.js";
+    // 1. Renderer (sin sombras)
+    var renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('myCanvas'), 
+        antialias: true,
+    });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x109491);
+
+    // 2. Escena y Cámara
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+    camera.position.set(0, 5, 20);
+    scene.add(camera);
+
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // 3. Luz PointLight y su Helper (tal como pide el pizarrón)
+    var pl1 = new THREE.PointLight(0xF5F4E9, 5, 15); 
+    pl1.position.set(0, 10, 0);
+    scene.add(pl1);
+
+    var helperpL1 = new THREE.PointLightHelper(pl1, 1); 
+    scene.add(helperpL1);
+
+    // Luz ambiental suave opcional para que no quede completamente negro el otro lado
+    var ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+    scene.add(ambientLight);
+
+    // 4. Plano
+    var planeGeometry = new THREE.PlaneGeometry(35, 20);
+    var planeMaterial = new THREE.MeshStandardMaterial({ color: 0x888888 });
+    var plane = new THREE.Mesh(planeGeometry, planeMaterial);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set(0, -1, 0);
+    scene.add(plane);
+
+    // 5. Casita navideña
+    // Base / paredes de la casita
+    var paredGeom = new THREE.BoxGeometry(3.6, 2.6, 3.6);
+    var paredMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    var pared = new THREE.Mesh(paredGeom, paredMat);
+    pared.position.set(0, 0.3, 0);
+    scene.add(pared);
+
+   // Techo / cubierta superior (prisma triangular acostado en Z y centrado sobre la pared)
+    var techoGeom = new THREE.CylinderGeometry(2.7, 2.7, 4.1, 3);
+    var techoMat = new THREE.MeshStandardMaterial({ color: 0xF7100C });
+    var techo = new THREE.Mesh(techoGeom, techoMat);
+    techo.rotation.y = Math.PI / 1;
+    techo.rotation.x = Math.PI / 2;
+    techo.position.set(0, 2.3, 0);
+    scene.add(techo);
+
+    // Chimenea
+    var chimeneaGeom = new THREE.BoxGeometry(0.7, 1.6, 0.7);
+    var chimeneaMat = new THREE.MeshLambertMaterial({ color: 0x6F4E37, flatShading: true });
+    var chimenea = new THREE.Mesh(chimeneaGeom, chimeneaMat);
+    chimenea.position.set(1.1, 3.3, -0.8);
+    scene.add(chimenea);
+
+    // Humo navideño (bolitas sobre la chimenea)
+    var humoMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    var humo1 = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16), humoMat);
+    humo1.position.set(1.1, 4.35, -0.8);
+    scene.add(humo1);
+
+    var humo2 = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), humoMat);
+    humo2.position.set(1.3, 4.8, -0.8);
+    scene.add(humo2);
+
+    // Puerta
+    var puertaGeom = new THREE.BoxGeometry(0.9, 1.5, 0.2);
+    var puertaMat = new THREE.MeshLambertMaterial({ color: 0x6F4E37, flatShading: true });
+    var puerta = new THREE.Mesh(puertaGeom, puertaMat);
+    puerta.position.set(0, -0.25, 1.85);
+    scene.add(puerta);
+
+    // Ventanas laterales / frontales
+    var ventanaMat = new THREE.MeshStandardMaterial({ color: 0xF7670C });
+    var ventanaIzq = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.2), ventanaMat);
+    ventanaIzq.position.set(-1.1, 0.5, 1.85);
+    scene.add(ventanaIzq);
+
+    var ventanaDer = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.2), ventanaMat);
+    ventanaDer.position.set(1.1, 0.5, 1.85);
+    scene.add(ventanaDer);
+
+    // Corona navideña en la puerta (esfera pequeña decorativa)
+    var corona = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), new THREE.MeshStandardMaterial({ color: 0xF7670C }));
+    corona.position.set(0, 0.2, 1.98);
+    scene.add(corona);
+
+    // 6. Bucle de animación y resize
+    window.addEventListener('resize', onWindowResize);
+
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function render() {
+        requestAnimationFrame(render);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+    render();
+</script>
+</body>
+</html>

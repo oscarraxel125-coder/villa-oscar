@@ -1,0 +1,123 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <title>Práctica 01 - Pino de Navidad</title>
+</head>
+<body>
+    
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./public/js/three.module.js",
+            "three/OrbitControls": "./public/js/OrbitControls.js" 
+        }
+    }
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import {OrbitControls} from 'three/OrbitControls';
+    console.log(OrbitControls);
+    import {RoundedBoxGeometry} from "./public/js/RoundedBoxGeometry.js";
+
+    // 1. Renderer (sin sombras)
+    var renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('myCanvas'), 
+        antialias: true,
+    });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x109491);
+
+    // 2. Escena y Cámara
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+    camera.position.set(0, 5, 20);
+    scene.add(camera);
+
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // 3. Luz PointLight y su Helper (tal como pide el pizarrón)
+    var pl1 = new THREE.PointLight(0xffffff, 1, 50); // color, intensidad, distancia
+    pl1.position.set(0, 8, 8);
+    scene.add(pl1);
+
+    var helperpL1 = new THREE.PointLightHelper(pl1, 1); // 1 es el tamaño del helper
+    scene.add(helperpL1);
+
+    // Luz ambiental suave opcional para que no quede completamente negro el otro lado
+    var ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+    scene.add(ambientLight);
+
+    // 4. Plano
+    var planeGeometry = new THREE.PlaneGeometry(35, 20);
+    var planeMaterial = new THREE.MeshStandardMaterial({ color: 0x888888 });
+    var plane = new THREE.Mesh(planeGeometry, planeMaterial);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set(0, -1, 0);
+    scene.add(plane);
+
+    // 5. PINO NAVIDEÑO
+    // Tronco
+    var geometry = new THREE.CylinderGeometry(0.45, 0.65, 2.2, 20);
+    var material = new THREE.MeshLambertMaterial({ color: 0x613007, flatShading: true });
+
+    var mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(0, 0.1, 0);
+    scene.add(mesh);
+
+    // Copa 1 (abajo)
+    var geometry = new THREE.CylinderGeometry(0.1, 3.2, 2.6, 24);
+    var material = new THREE.MeshStandardMaterial({ color: 0x076123 });
+
+    var mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(0, 2.2, 0);
+    scene.add(mesh);
+
+    // Copa 2 (en medio)
+    var geometry = new THREE.CylinderGeometry(0.1, 2.4, 2.3, 24);
+    var material = new THREE.MeshStandardMaterial({ color: 0x076123 });
+
+    var mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(0, 4.1, 0);
+    scene.add(mesh);
+
+    // Copa 3 (arriba)
+    var geometry = new THREE.CylinderGeometry(0.05, 1.6, 2.0, 24);
+    var material = new THREE.MeshStandardMaterial({ color: 0x076123 });
+
+    var mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(0, 5.8, 0);
+    scene.add(mesh);
+
+    var mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(0, 7.05, 0);
+    scene.add(mesh);
+    
+    // 6. Bucle de animación y resize
+    window.addEventListener('resize', onWindowResize);
+
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function render() {
+        requestAnimationFrame(render);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+    render();
+</script>
+</body>
+</html>

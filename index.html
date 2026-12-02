@@ -1,0 +1,618 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <meta charset="UTF-8">
+    <title>Villa Navideña</title>
+    <style>
+        /*Da estilo al documento*/
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: rgb(249, 246, 246);
+        }
+        canvas {
+            display: block;
+        }
+        #boton {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: rgba(250, 250, 250, 0.88);
+            color: rgb(4, 4, 4);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 40px;
+            cursor: pointer;
+        }
+        #activ {
+            color: rgb(4, 4, 4);
+            font-size: 32px;
+            cursor: pointer;
+            padding: 8px 18px;
+            border: 1px solid #100;
+        }
+    </style>
+</head>
+<body>
+
+<!--Boton para activar el pointerlock-->
+<div id="boton">
+    Para comenzar da clic en + para activar <p id="activ">( + )</p>Mira alrededor usando el mouse, pulsa Esc para parar
+</div>
+
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./public/js/three.module.js",
+            "three/PointerLockControls": "./public/js/PointerLockControls.js",
+            "three/interactive": "./public/js/three.interactive.js"
+        }
+    }
+</script>
+
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import { InteractionManager } from 'three/interactive';
+    import { TWEEN } from './public/js/tween.module.min.js';
+    import { PointerLockControls } from 'three/PointerLockControls';
+    import { RoundedBoxGeometry } from "./public/js/RoundedBoxGeometry.js";
+
+    import { crearMuneco } from "./public/assets/muneco.js";
+    import { crearArbol } from "./public/assets/arbol.js";
+    import { crearBote } from "./public/assets/bote.js";
+    import { crearCasita } from "./public/assets/casa.js";
+    import { crearPoste } from "./public/assets/poste.js";
+    import { crearRegalo } from "./public/assets/regalo.js";
+    import { crearEsfera } from "./public/assets/esfera.js";
+    import { crearBarda } from "./public/assets/barda.js";
+    
+
+    // 1. Renderer
+    const renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('myCanvas'),
+        antialias: true,
+    });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x109491);
+
+    // 2. Escena y Cámara
+    const scene = new THREE.Scene();
+    var loader = new THREE.TextureLoader();
+    var bgtexture = loader.load('./public/assets/textura2.jpg');
+    scene.background = bgtexture;
+
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+    camera.position.set(0, 6, 22);
+    scene.add(camera);
+
+// CRUZ CENTRAL QUE SIRVE DE GUIA
+var geometryx = new THREE.BoxGeometry(.0075, .05, .075);
+var materialx = new THREE.MeshNormalMaterial({side:THREE.DoubleSide});
+var meshx = new THREE.Mesh(geometryx, materialx);
+meshx.position.set(0,0,-1);
+var geometryx2 = new THREE.BoxGeometry(.05, .0075, .075);
+var meshx2 = new THREE.Mesh(geometryx2, materialx);
+meshx2.position.set(0,0,-1);
+scene.add( camera );
+camera.add(meshx, meshx2);
+
+    // 🎮 Controls (PointerLock)
+    var controls = new PointerLockControls( camera, renderer.domElement );
+    document.getElementById('activ').onclick = () => {
+        controls.lock();
+    };
+    controls.addEventListener( 'lock', function () {
+        document.getElementById('boton').style.display = 'none';
+    } );
+    controls.addEventListener( 'unlock', function () {
+        document.getElementById('boton').style.display = 'flex';
+    } );
+
+    var interactionManager = new InteractionManager(
+        renderer,
+        camera,
+        renderer.domElement
+    );
+
+    // 3. Luces
+    const pl1 = new THREE.PointLight(0xF5F4E9, 1, 60);
+    pl1.position.set(-30, 6, -25);
+    scene.add(pl1);
+
+    const helperpL1 = new THREE.PointLightHelper(pl1, .5);
+    scene.add(helperpL1);
+
+    const pl2 = new THREE.PointLight(0xF5F4E9, 1, 60);
+    pl2.position.set(5, 6, -25);
+    scene.add(pl2);
+
+    const helperpL2 = new THREE.PointLightHelper(pl2, .5);
+    scene.add(helperpL2);
+
+    const pl3 = new THREE.PointLight(0xF5F4E9, 1, 60);
+    pl3.position.set(39, 6, -25);
+    scene.add(pl3);
+
+    const helperpL3 = new THREE.PointLightHelper(pl3, .5);
+    scene.add(helperpL3);
+
+
+    const pl4 = new THREE.PointLight(0xF5F4E9, 3, 20);
+    pl4.position.set(0, 13, 0);
+    scene.add(pl4);
+
+    const helperpL4 = new THREE.PointLightHelper(pl4, .5);
+    scene.add(helperpL4);
+
+     const pl5 = new THREE.PointLight(0xF5F4E9, 1, 60);
+    pl5.position.set(-30, 6, 25);
+    scene.add(pl5);
+
+    const helperpL5 = new THREE.PointLightHelper(pl5, .5);
+    scene.add(helperpL5);
+
+     const pl6 = new THREE.PointLight(0xF5F4E9, 1, 60);
+    pl6.position.set(39, 6, 25);
+    scene.add(pl6);
+
+    const helperpL6 = new THREE.PointLightHelper(pl6, .5);
+    scene.add(helperpL6);
+
+ const pl7 = new THREE.PointLight(0xF5F4E9, 1, 60);
+    pl7.position.set(5, 6, 25);
+    scene.add(pl7);
+
+    const helperpL7 = new THREE.PointLightHelper(pl7, .5);
+    scene.add(helperpL7);
+
+    const pl8 = new THREE.PointLight(0xF5F4E9, 1, 60);
+    pl8.position.set(-45, 6, -3);
+    scene.add(pl8);
+
+    const helperpL8 = new THREE.PointLightHelper(pl8, .5);
+    scene.add(helperpL8);
+   
+
+    const pl9 = new THREE.PointLight(0xF5F4E9, 1, 60);
+    pl9.position.set(45, 6, 3);
+    scene.add(pl9);
+
+    const helperpL9 = new THREE.PointLightHelper(pl9, .5);
+    scene.add(helperpL9);
+   
+
+    const ambientLight = new THREE.AmbientLight(0xfff, 0.25);
+    scene.add(ambientLight);
+
+    // 4. Plano base en y = -1
+    var planeTexture = loader.load('./public/assets/textura.jpg');
+    const planeGeometry = new THREE.PlaneGeometry(100, 70);
+    const planeMaterial = new THREE.MeshStandardMaterial({ map: planeTexture });
+    const plane = new THREE.Mesh(planeGeometry, planeMaterial);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set(0, -1, 0);
+    scene.add(plane);
+
+    // 5. Objetos modulares: (THREE, scene, posX, posZ, escala)
+
+    const bardaFondo = crearBarda(THREE, scene, 40, -35, 0.4);
+    const bardaFondo2 = crearBarda(THREE, scene, 20, -35, 0.4);
+    const bardaFondo3= crearBarda(THREE, scene, -20, -35, 0.4);
+    const bardaFondo4 = crearBarda(THREE, scene, -40, -35, 0.4);
+    const bardaFondo5 = crearBarda(THREE, scene, 0, -35, 0.4);
+    const bardaFrente = crearBarda(THREE, scene, 0, 35, 0.4);
+    const barda1 = crearBarda(THREE, scene, 20, 35, 0.4);
+    const barda2 = crearBarda(THREE, scene, 40, 35, 0.4);
+     const barda3 = crearBarda(THREE, scene, -20, 35, 0.4);
+    const barda4 = crearBarda(THREE, scene, -40, 35, 0.4);
+     const bardalateral = crearBarda(THREE, scene, -50, 25, 0.4);
+      bardalateral.rotation.y = THREE.MathUtils.degToRad(-90)
+        const bardalateral1 = crearBarda(THREE, scene, -50,5, 0.4);
+      bardalateral1.rotation.y = THREE.MathUtils.degToRad(-90)
+            const bardalateral2 = crearBarda(THREE, scene, -50,-15, 0.4);
+      bardalateral2.rotation.y = THREE.MathUtils.degToRad(-90)
+       const bardalateral3 = crearBarda(THREE, scene, -50,-25, 0.4);
+      bardalateral3.rotation.y = THREE.MathUtils.degToRad(-90)
+       const bardalateral4 = crearBarda(THREE, scene, 50, 25, 0.4);
+      bardalateral4.rotation.y = THREE.MathUtils.degToRad(-90)
+        const bardalateral5 = crearBarda(THREE, scene, 50,5, 0.4);
+      bardalateral5.rotation.y = THREE.MathUtils.degToRad(-90)
+            const bardalateral6 = crearBarda(THREE, scene, 50,-15, 0.4);
+      bardalateral6.rotation.y = THREE.MathUtils.degToRad(-90)
+       const bardalateral7 = crearBarda(THREE, scene, 50,-25, 0.4);
+      bardalateral7.rotation.y = THREE.MathUtils.degToRad(-90)
+    const casita = crearCasita(THREE, scene, -35, 1,-30, 2);
+    const casita2 = crearCasita(THREE, scene, 0,1, -30, 2);
+    const casita3 = crearCasita(THREE, scene, 35,1, -30, 2);
+     const casita4 = crearCasita(THREE, scene, 0,1, 30, 2);
+    casita4.rotation.y = THREE.MathUtils.degToRad(-180);
+      const casita5 = crearCasita(THREE, scene, 35,1, 30, 2);
+    casita5.rotation.y = THREE.MathUtils.degToRad(-180)
+     const casita6 = crearCasita(THREE, scene, -35, 1,30, 2);
+     casita6.rotation.y = THREE.MathUtils.degToRad(-180)
+    const arbol  = crearArbol(THREE, scene, 0, 0, 2);
+    const arbol2  = crearArbol(THREE, scene, -17, -30, 1.5);
+    const arbol3  = crearArbol(THREE, scene, 17, -30, 1.5);
+     const arbol4  = crearArbol(THREE, scene, -17, 30, 1.5);
+    const arbol5 = crearArbol(THREE, scene, 17, 30, 1.5);
+    const poste  = crearPoste(THREE, scene, -30, -25, 0.90);
+    const poste2 = crearPoste(THREE, scene, 5, -25, 0.90);
+    const poste3 = crearPoste(THREE, scene, 39, -25, 0.90);
+    const poste4  = crearPoste(THREE, scene, -30, 25, 0.90);
+     const poste5 = crearPoste(THREE, scene, 5, 25, 0.90);
+     const poste6 = crearPoste(THREE, scene, 39, 25, 0.90);
+     const poste7 = crearPoste(THREE, scene, 45, 3, 0.90);
+      const poste8 = crearPoste(THREE, scene, -45, -3, 0.90);
+    const muneco = crearMuneco(THREE, scene, -27,-.9,-25,.8);
+    const muneco3 = crearMuneco(THREE, scene, 43,-.9,-25,.8);
+    const muneco2 = crearMuneco(THREE, scene, 8,-.9,-25,.8);
+    const muneco4 = crearMuneco(THREE, scene, -27,-.9,25,.8);
+     muneco4.rotation.y = THREE.MathUtils.degToRad(-180)
+     const muneco5 = crearMuneco(THREE, scene, 8,-.9,25,.8);
+      muneco5.rotation.y = THREE.MathUtils.degToRad(-180)
+      const muneco6 = crearMuneco(THREE, scene, 43,-.9,25,.8);
+      muneco6.rotation.y = THREE.MathUtils.degToRad(-180)
+    const bote   = crearBote(THREE, scene, -15,-.3,-25, 0.7);
+    const bote2  = crearBote(THREE, scene, 15,-.3,-25, 0.7);
+    const bote4 = crearBote(THREE, scene, -15,-.3,25, 0.7);
+    const bote5 = crearBote(THREE, scene, 15,-.3,25, 0.7);
+    const bote6 = crearBote(THREE, scene, -45,-.3,0, 0.7);
+     const bote7= crearBote(THREE, scene, 45,-.3,0, 0.7);
+    const regalo = crearRegalo(THREE, scene, 4, -.5, 2, 0.5);
+    const regalo2 = crearRegalo(THREE, scene, -4, -.5, -2, 0.5);
+    const regalo3 = crearRegalo(THREE, scene, 0, -.4, -5, 0.6);
+    const regalo4 = crearRegalo(THREE, scene, 0, -.4, 5, 0.6);
+     const regalo5 = crearRegalo(THREE, scene, 45, -.4, -5, 0.6);
+    const regalo6 = crearRegalo(THREE, scene, -45, -.4, 5, 0.6);
+    const esfera = crearEsfera(THREE, scene, 2.1, 3.6, 0.45);
+    const esfera2 = crearEsfera(THREE, scene, 3.9, -2.5, 0.45);
+    
+    //Pointers
+
+//1
+var punto1 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat1 = new THREE.MeshBasicMaterial({ color: 0xFFD });
+var mesh1 = new THREE.Mesh(punto1, mat1);
+mesh1.position.set(-35, 5 ,-15);
+mesh1.rotation.set(0, 0, 0);
+mesh1.scale.set(16, 16, 16);
+scene.add(mesh1);
+mesh1.castShadow = true;
+
+mesh1.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+    event.target.scale.set(50, 50, 50);
+});
+mesh1.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+    event.target.scale.set(16, 16, 16);
+});
+mesh1.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: -35, y: 10, z:-15 })
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh1);
+
+//2
+var punto2 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat2 = new THREE.MeshBasicMaterial({ color: 0xFFD });
+var mesh2 = new THREE.Mesh(punto2, mat2);
+mesh2.position.set(0, 2, -15);
+mesh2.rotation.set(0, 0, 0);
+mesh2.scale.set(15, 15, 15);
+scene.add(mesh2);
+mesh2.castShadow = true;
+
+mesh2.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+    event.target.scale.set(25, 25, 25);
+});
+mesh2.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+    event.target.scale.set(15, 15, 15);
+});
+mesh2.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: 0, y: 5, z: -15 })
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh2);
+
+//3
+var punto3 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat3 = new THREE.MeshBasicMaterial({ color: 0xF5D627 });
+var mesh3 = new THREE.Mesh(punto3, mat3);
+mesh3.position.set(0, 14, 0);
+mesh3.rotation.set(0, 0, 0);
+mesh3.scale.set(16, 16, 16);
+scene.add(mesh3);
+mesh3.castShadow = true;
+mesh3.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+  event.target.scale.set(25, 25, 25);
+});
+mesh3.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+   event.target.scale.set(16, 16, 16);
+});
+mesh3.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: 0, y: 20, z: 0 })
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh3);
+
+//4
+var punto4 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat4 = new THREE.MeshBasicMaterial({ color: 0xFFD});
+var mesh4 = new THREE.Mesh(punto4, mat4);
+mesh4.position.set(25, 2, -20);
+mesh4.rotation.set(0, 0, 0);
+mesh4.scale.set(15, 15, 15);
+scene.add(mesh4);
+mesh4.castShadow = true;
+mesh4.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+    event.target.scale.set(25, 25, 25);
+});
+mesh4.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+event.target.scale.set(15, 15, 15);
+});
+mesh4.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: 25, y: 5, z: -20})
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh4);
+
+//5
+var punto5 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat5 = new THREE.MeshBasicMaterial({ color: 0xFFD });
+var mesh5 = new THREE.Mesh(punto5, mat5);
+mesh5.position.set(0, 0,25);
+mesh5.rotation.set(0, 0, 0);
+mesh5.scale.set(15, 15, 15);
+scene.add(mesh5);
+mesh5.castShadow = true;
+mesh5.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+   event.target.scale.set(25, 25, 25);
+});
+mesh5.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+    event.target.scale.set(15, 15, 15);
+});
+mesh5.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: 0, y: 7, z: 25 })
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh5);
+
+//6
+var punto6 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat6 = new THREE.MeshBasicMaterial({ color: 0xFFD });
+var mesh6 = new THREE.Mesh(punto6, mat6);
+mesh6.position.set(-35, 15, -30);
+mesh6.rotation.set(0, 0, 0);
+mesh6.scale.set(15, 15, 15);
+scene.add(mesh6);
+mesh6.castShadow = true;
+mesh6.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+    event.target.scale.set(25, 25, 25);
+});
+mesh6.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+    event.target.scale.set(15, 15, 15);
+});
+mesh6.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: 35, y: 20, z: 30 })
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh6);
+
+//7
+var punto7 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat7 = new THREE.MeshBasicMaterial({ color: 0xFFD });
+var mesh7 = new THREE.Mesh(punto7, mat7);
+mesh7.position.set(35, 15, -30);
+mesh7.rotation.set(0, 0, 0);
+mesh7.scale.set(15, 15, 15);
+scene.add(mesh7);
+mesh7.castShadow = true;
+mesh7.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+    event.target.scale.set(25, 25, 25);
+});
+mesh7.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+    event.target.scale.set(15, 15, 15);
+});
+mesh7.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: -35, y: 20, z: 30})
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh7);
+
+//8
+var punto8 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat8 = new THREE.MeshBasicMaterial({ color: 0xFFD });
+var mesh8 = new THREE.Mesh(punto8, mat8);
+mesh8.position.set(35, 2, 3);
+mesh8.rotation.set(0, 0, 0);
+mesh8.scale.set(15, 15, 15);
+scene.add(mesh8);
+mesh8.castShadow = true;
+mesh8.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+    event.target.scale.set(25, 25, 25);
+});
+mesh8.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+    event.target.scale.set(15, 15, 15);
+});
+mesh8.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: 35, y: 4, z: 3 })
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh8);
+
+//9
+var punto9 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat9 = new THREE.MeshBasicMaterial({ color: 0xFFD });
+var mesh9 = new THREE.Mesh(punto9, mat9);
+mesh9.position.set(0, 15, 30);
+mesh9.rotation.set(0, 0, 0);
+mesh9.scale.set(15, 15, 15);
+scene.add(mesh9);
+mesh9.castShadow = true;
+mesh9.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+    event.target.scale.set(25, 25, 25);
+});
+mesh9.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+    event.target.scale.set(15, 15, 15);
+});
+mesh9.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: 0, y: 20, z: 30 })
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh9);
+
+//10
+var punto10 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat10 = new THREE.MeshBasicMaterial({ color: 0xFFD });
+var mesh10 = new THREE.Mesh(punto10, mat10);
+mesh10.position.set(-22, 2,20);
+mesh10.rotation.set(0, 0, 0);
+mesh10.scale.set(15, 15, 15);
+scene.add(mesh10);
+mesh10.castShadow = true;
+mesh10.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+    event.target.scale.set(25, 25, 25);
+});
+mesh10.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+    event.target.scale.set(15, 15, 15);
+});
+mesh10.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: -22, y: 5, z: 20})
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh10);
+
+//11
+var punto11 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat11 = new THREE.MeshBasicMaterial({ color: 0xFFD });
+var mesh11 = new THREE.Mesh(punto11, mat11);
+mesh11.position.set(-20, 2, 0);
+mesh11.rotation.set(0, 0, 0);
+mesh11.scale.set(15, 15, 15);
+scene.add(mesh11);
+mesh11.castShadow = true;
+mesh11.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+    event.target.scale.set(25, 25, 25);
+});
+mesh11.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+    event.target.scale.set(15, 15, 15);
+});
+mesh11.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: -20, y: 5, z: 0})
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh11);
+
+//12
+var punto12 = new THREE.SphereGeometry(0.1, 32, 32);
+var mat12 = new THREE.MeshBasicMaterial({ color: 0xFFD });
+var mesh12 = new THREE.Mesh(punto12, mat12);
+mesh12.position.set(30, 2,15
+ );
+mesh12.rotation.set(0, 0, 0);
+mesh12.scale.set(15, 15, 15);
+scene.add(mesh12);
+mesh12.castShadow = true;
+mesh12.addEventListener('mouseover', (event) => {
+    document.body.style.cursor = 'pointer';
+    event.target.scale.set(25, 25, 25);
+});
+mesh12.addEventListener('mouseout', (event) => {
+    document.body.style.cursor = 'default';
+    event.target.scale.set(15, 15, 15);
+});
+mesh12.addEventListener('click', (event) => {
+    var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    new TWEEN.Tween(coords)
+    .to({ x: 30, y:5, z: 15})
+    .onUpdate(() => camera.position.set(coords.x, coords.y, coords.z))
+    .start();
+});
+interactionManager.add(mesh12);
+
+// 6. Resize y Render
+window.addEventListener('resize', onWindowResize);
+
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    requestAnimationFrame(render);
+    function render() {
+        TWEEN.update();
+        interactionManager.update();
+        renderer.render(scene, camera);
+        requestAnimationFrame(render);
+    }
+</script>
+</body>
+</html>

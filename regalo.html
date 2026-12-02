@@ -1,0 +1,182 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <title>Práctica 01 - Regalo de Navidad</title>
+</head>
+<body>
+    
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./public/js/three.module.js",
+            "three/OrbitControls": "./public/js/OrbitControls.js" 
+        }
+    }
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import {OrbitControls} from 'three/OrbitControls';
+    console.log(OrbitControls);
+    import {RoundedBoxGeometry} from "./public/js/RoundedBoxGeometry.js";
+    // 1. Renderer (sin sombras)
+    var renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('myCanvas'), 
+        antialias: true,
+    });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x109491);
+
+    // 2. Escena y Cámara
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+    camera.position.set(0, 5, 20);
+    scene.add(camera);
+
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // 3. Luz PointLight y su Helper (tal como pide el pizarrón)
+       var pl1 = new THREE.PointLight(0xF5F4E9, 10, 10); 
+    pl1.position.set(0, 10, 0);
+    scene.add(pl1);
+
+    var helperpL1 = new THREE.PointLightHelper(pl1, 1); 
+    scene.add(helperpL1);
+
+    // Luz ambiental suave opcional para que no quede completamente negro el otro lado
+    var ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+    scene.add(ambientLight);
+
+    // 4. Plano
+    var planeGeometry = new THREE.PlaneGeometry(35, 20);
+    var planeMaterial = new THREE.MeshStandardMaterial({ color: 0x888888 });
+    var plane = new THREE.Mesh(planeGeometry, planeMaterial);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set(0, -1, 0);
+    scene.add(plane);
+
+
+    // --- CAJA PRINCIPAL (PlaneGeometry) ---
+    var matCaja = new THREE.MeshStandardMaterial({ color: 0xF7100C, side: THREE.DoubleSide });
+
+    var caraFrente = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), matCaja);
+    caraFrente.position.set(0, 0.5, 2);
+    scene.add(caraFrente);
+
+    var caraAtras = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), matCaja);
+    caraAtras.position.set(0, 0.5, -2);
+    scene.add(caraAtras);
+
+    var caraIzq = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), matCaja);
+    caraIzq.position.set(-2, 0.5, 0);
+    caraIzq.rotation.y = Math.PI / 2;
+    scene.add(caraIzq);
+
+    var caraDer = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), matCaja);
+    caraDer.position.set(2, 0.5, 0);
+    caraDer.rotation.y = Math.PI / 2;
+    scene.add(caraDer);
+
+    // --- TAPA DE LA CAJA (PlaneGeometry) ---
+    var tapaSup = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 4.3), matCaja);
+    tapaSup.position.set(0, 2.3, 0);
+    tapaSup.rotation.x = -Math.PI / 2;
+    scene.add(tapaSup);
+
+    var tapaFrente = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 0.5), matCaja);
+    tapaFrente.position.set(0, 2.05, 2.15);
+    scene.add(tapaFrente);
+
+    var tapaAtras = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 0.5), matCaja);
+    tapaAtras.position.set(0, 2.05, -2.15);
+    scene.add(tapaAtras);
+
+    var tapaIzq = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 0.5), matCaja);
+    tapaIzq.position.set(-2.15, 2.05, 0);
+    tapaIzq.rotation.y = Math.PI / 2;
+    scene.add(tapaIzq);
+
+    var tapaDer = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 0.5), matCaja);
+    tapaDer.position.set(2.15, 2.05, 0);
+    tapaDer.rotation.y = Math.PI / 2;
+    scene.add(tapaDer);
+
+    // --- LISTONES (PlaneGeometry) ---
+    var matListon = new THREE.MeshStandardMaterial({ color: 0xF7670C, side: THREE.DoubleSide });
+
+    var listonFrente = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 3.32), matListon);
+    listonFrente.position.set(0, 0.66, 2.16);
+    scene.add(listonFrente);
+
+    var listonAtras = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 3.32), matListon);
+    listonAtras.position.set(0, 0.66, -2.16);
+    scene.add(listonAtras);
+
+    var listonIzq = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 3.32), matListon);
+    listonIzq.position.set(-2.16, 0.66, 0);
+    listonIzq.rotation.y = Math.PI / 2;
+    scene.add(listonIzq);
+
+    var listonDer = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 3.32), matListon);
+    listonDer.position.set(2.16, 0.66, 0);
+    listonDer.rotation.y = Math.PI / 2;
+    scene.add(listonDer);
+
+    var listonTapa1 = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 4.32), matListon);
+    listonTapa1.position.set(0, 2.31, 0);
+    listonTapa1.rotation.x = -Math.PI / 2;
+    scene.add(listonTapa1);
+
+    var listonTapa2 = new THREE.Mesh(new THREE.PlaneGeometry(4.32, 0.7), matListon);
+    listonTapa2.position.set(0, 2.31, 0);
+    listonTapa2.rotation.x = -Math.PI / 2;
+    scene.add(listonTapa2);
+
+    // --- MOÑO SUPERIOR (SphereGeometry y TorusGeometry) ---
+    var centroMono = new THREE.Mesh(new THREE.SphereGeometry(0.35), matListon);
+    centroMono.position.set(0, 2.5, 0);
+    scene.add(centroMono);
+
+    var lazo1 = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.15, 8, 32, Math.PI * 1.5), matListon);
+    lazo1.position.set(-0.6, 2.7, 0);
+    lazo1.rotation.set(0.3, 0, 0.4);
+    scene.add(lazo1);
+
+    var lazo2 = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.15, 8, 32, Math.PI * 1.5), matListon);
+    lazo2.position.set(0.6, 2.7, 0);
+    lazo2.rotation.set(0.3, Math.PI, 0.4);
+    scene.add(lazo2);
+
+    var lazo3 = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.15, 8, 32, Math.PI * 1.5), matListon);
+    lazo3.position.set(0, 2.7, 0.6);
+    lazo3.rotation.set(0.3, Math.PI / 2, 0.4);
+    scene.add(lazo3);
+
+    var lazo4 = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.15, 8, 32, Math.PI * 1.5), matListon);
+    lazo4.position.set(0, 2.7, -0.6);
+    lazo4.rotation.set(0.3, -Math.PI / 2, 0.4);
+    scene.add(lazo4);
+
+    requestAnimationFrame(render);
+    function render() {
+    //🪄🪄 Animación - 
+
+    //🎮🎮Actualización del OrbitControls para generar la suavidad de movimiento
+    controls.update();
+    //Llamado para renderizar y volver a llamar a la misma función (render)
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+    }
+</script>
+</body>
+</html>
